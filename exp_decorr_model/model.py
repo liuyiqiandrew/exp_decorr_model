@@ -228,7 +228,7 @@ class ModelParameters:
         Synchrotron frequency spectral index.
     """
 
-    r: float = 0.004
+    r: float = 0.00
     A_lens: float = 0.1
     A_d: float = 3.0
     beta_d: float = 1.6
