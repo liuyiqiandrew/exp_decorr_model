@@ -13,6 +13,8 @@ from exp_decorr_model import (
     ModelParameters,
     ParameterPrior,
     PosteriorInputs,
+    cl_to_dl_factor,
+    dl_to_cl_factor,
 )
 
 
@@ -80,6 +82,17 @@ class ModelParametersTest(unittest.TestCase):
 
 class CrossSpectrumPosteriorTest(unittest.TestCase):
     """Tests for the Gaussian posterior evaluator."""
+
+    def test_dl_cl_conversion_zeroes_monopole_and_dipole(self) -> None:
+        """The D_ell <-> C_ell factors should vanish for ell=0 and ell=1."""
+
+        ell = np.array([0.0, 1.0, 2.0, 30.0], dtype=np.float64)
+        dl2cl = dl_to_cl_factor(ell)
+        cl2dl = cl_to_dl_factor(ell)
+
+        assert_allclose(dl2cl[:2], 0.0)
+        assert_allclose(cl2dl[:2], 0.0)
+        assert_allclose(dl2cl[2:] * cl2dl[2:], np.ones(2))
 
     def test_truth_has_zero_residual(self) -> None:
         """Synthetic truth should exactly reproduce the input data vector."""

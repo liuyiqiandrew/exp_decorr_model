@@ -143,6 +143,34 @@ def power_law(
     return amplitude * (x_array / x0) ** slope
 
 
+def dl_to_cl_factor(ell: npt.ArrayLike) -> FloatArray:
+    """Return the factor converting ``D_ell`` to ``C_ell``.
+
+    The factor is set to zero for ``ell < 2`` so that the monopole and dipole
+    do not contribute.
+    """
+
+    ell_array = np.asarray(ell, dtype=np.float64)
+    factor = np.zeros_like(ell_array, dtype=np.float64)
+    valid = ell_array > 1.0
+    factor[valid] = 2.0 * np.pi / ell_array[valid] / (ell_array[valid] + 1.0)
+    return factor
+
+
+def cl_to_dl_factor(ell: npt.ArrayLike) -> FloatArray:
+    """Return the factor converting ``C_ell`` to ``D_ell``.
+
+    The factor is set to zero for ``ell < 2`` so that the monopole and dipole
+    do not contribute.
+    """
+
+    ell_array = np.asarray(ell, dtype=np.float64)
+    factor = np.zeros_like(ell_array, dtype=np.float64)
+    valid = ell_array > 1.0
+    factor[valid] = ell_array[valid] * (ell_array[valid] + 1.0) / (2.0 * np.pi)
+    return factor
+
+
 def sed_power_law(
     frequency_ghz: npt.ArrayLike,
     pivot_frequency_ghz: float,
@@ -464,13 +492,8 @@ class CrossSpectrumPosterior:
     ) -> None:
         self.inputs = inputs
         self.prior = prior or ParameterPrior()
-
-        dl2cl = np.zeros_like(self.inputs.ell, dtype=np.float64)
-        nonzero = self.inputs.ell != 0.0
-        dl2cl[nonzero] = (
-            2.0 * np.pi / self.inputs.ell[nonzero] / (self.inputs.ell[nonzero] + 1.0)
-        )
-        self._dl2cl = dl2cl
+        self._cl2dl = cl_to_dl_factor(self.inputs.ell)
+        self._dl2cl = dl_to_cl_factor(self.inputs.ell)
 
     @property
     def n_dim(self) -> int:

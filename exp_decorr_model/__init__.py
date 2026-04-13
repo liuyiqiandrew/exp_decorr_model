@@ -2,6 +2,8 @@
 
 from .model import (
     CrossSpectrumPosterior,
+    cl_to_dl_factor,
+    dl_to_cl_factor,
     ModelParameters,
     ParameterPrior,
     PosteriorInputs,
@@ -20,6 +22,8 @@ __all__ = [
     "ModelParameters",
     "ParameterPrior",
     "PosteriorInputs",
+    "cl_to_dl_factor",
+    "dl_to_cl_factor",
     "planck_law",
     "power_law",
     "propose_stretch_move",
