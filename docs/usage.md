@@ -139,7 +139,7 @@ The repository includes unit tests for:
 Run them from the repository root with:
 
 ```bash
-python -m unittest -v tests.test_model tests.test_sampler
+pytest
 ```
 
 ## Extension Notes

@@ -26,6 +26,12 @@ python -m pip install -e .
 
 The only runtime dependency declared by the package is `numpy`.
 
+For local testing with `pytest`:
+
+```bash
+python -m pip install -e ".[test]"
+```
+
 ## Quick Start
 
 The example below mirrors the synthetic setup used in the unit tests. It builds
@@ -155,7 +161,7 @@ posterior value.
 From the repository root:
 
 ```bash
-python -m unittest -v tests.test_model tests.test_sampler
+pytest
 ```
 
 ## Repository Layout
