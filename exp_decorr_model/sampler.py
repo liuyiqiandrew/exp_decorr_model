@@ -153,7 +153,8 @@ def sample_ensemble(
     posterior : CrossSpectrumPosterior
         Posterior evaluator.
     initial_walkers : sequence of ModelParameters or array_like
-        Initial walker positions.
+        Initial walker positions. The emcee-style stretch move requires at
+        least `2 * ModelParameters.dimension()` walkers.
     n_steps : int
         Number of ensemble updates to perform.
     seed : int, optional
@@ -171,12 +172,17 @@ def sample_ensemble(
         raise ValueError("n_steps must be non-negative.")
 
     walkers = _coerce_walkers(initial_walkers)
+    n_dim = ModelParameters.dimension()
+    min_walkers = 2 * n_dim
     n_walkers = len(walkers)
-    if n_walkers < 2:
-        raise ValueError("At least two walkers are required for stretch proposals.")
+    if n_walkers < min_walkers:
+        raise ValueError(
+            "The emcee-style stretch sampler requires at least "
+            f"{min_walkers} walkers (2 * n_dim for n_dim={n_dim}); "
+            f"got {n_walkers}."
+        )
 
     rng = np.random.default_rng(seed)
-    n_dim = ModelParameters.dimension()
 
     chain = np.zeros((n_walkers, n_steps + 1, n_dim), dtype=np.float64)
     log_posterior = np.zeros((n_walkers, n_steps + 1), dtype=np.float64)

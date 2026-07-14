@@ -107,7 +107,8 @@ The ensemble sampler lives in `exp_decorr_model.sampler` and uses a
 Gibbs-style stretch proposal:
 
 1. Build a `CrossSpectrumPosterior`.
-2. Prepare at least two initial walkers near the support of the posterior.
+2. Prepare at least `2 * ModelParameters.dimension()` initial walkers near the
+   support of the posterior.
 3. Call `sample_ensemble(posterior, initial_walkers, n_steps, seed=..., move_scale=...)`.
 4. Inspect the returned `EnsembleSamples`.
 
@@ -115,6 +116,8 @@ Key behaviors:
 
 - `initial_walkers` may be a `list[ModelParameters]` or a 2D array with shape
   `(n_walkers, 8)`
+- `n_walkers` must be at least `2 * n_dim`; for the current eight-parameter
+  model, the minimum is 16 walkers
 - `n_steps` must be non-negative
 - `move_scale` must be larger than `1.0`
 - every initial walker must have finite posterior support

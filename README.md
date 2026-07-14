@@ -35,8 +35,8 @@ python -m pip install -e ".[test]"
 ## Quick Start
 
 The example below mirrors the synthetic setup used in the unit tests. It builds
-a posterior, seeds a small walker ensemble near a known solution, and runs a
-short sampler chain.
+a posterior, seeds an emcee-style walker ensemble near a known solution, and
+runs a short sampler chain.
 
 ```python
 import numpy as np
@@ -91,9 +91,10 @@ posterior = CrossSpectrumPosterior(
 
 rng = np.random.default_rng(12)
 perturbation = np.array([0.002, 0.03, 0.15, 0.08, 0.03, 0.06, 0.04, 0.05])
+n_walkers = 2 * ModelParameters.dimension()
 initial_walkers = [
     ModelParameters.from_array(truth.to_array() + rng.normal(scale=perturbation))
-    for _ in range(4)
+    for _ in range(n_walkers)
 ]
 
 samples = sample_ensemble(
@@ -103,7 +104,7 @@ samples = sample_ensemble(
     seed=21,
 )
 
-print(samples.chain.shape)           # (4, 21, 8)
+print(samples.chain.shape)           # (16, 21, 8)
 print(samples.acceptance_fraction)   # acceptance fraction per walker
 ```
 
@@ -153,8 +154,9 @@ Initial walker positions can be provided either as:
 - a list of `ModelParameters`
 - a 2D array with shape `(n_walkers, 8)`
 
-At least two walkers are required, and every initial walker must have a finite
-posterior value.
+The sampler enforces the emcee-style stretch-move minimum of `2 * n_dim`
+walkers. For the current eight-parameter model, this means at least 16 walkers.
+Every initial walker must have a finite posterior value.
 
 ## Running Tests
 
